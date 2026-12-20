@@ -112,9 +112,9 @@ footer .trade{width:100%}
 </div>
 <p id="strategy">Comparing annualized funding rates…</p>
 <div class="metrics" aria-live="polite">
-<div><small>Est. Hourly Net Spread ($)</small><output id="hourly">—</output></div>
+<div><small>Hourly Spread Before Costs ($)</small><output id="hourly">—</output></div>
 <div><small>Round-Trip Entry/Exit Cost ($)</small><output id="cost">—</output></div>
-<div><small>Exact Breakeven Hours</small><output id="hours">—</output></div>
+<div><small>Est. Breakeven Hours</small><output id="hours">—</output></div>
 </div>
 <p id="error" role="alert"></p>
 <p class="note">Use the same size per leg and one combined cost for both legs. Breakeven = cost ÷ hourly funding difference, assuming constant rates. Actual payouts follow each venue's schedule. Borrowing and basis changes are excluded.</p>
@@ -125,14 +125,14 @@ footer .trade{width:100%}
 <input id="filter" aria-label="Filter markets" placeholder="Find coin" type="search"></div>
 <div class="results">
 <table>
-<thead><tr><th>Market / Direction</th><th>HL APR</th><th>Hedge APR</th><th>Net APR</th><th>24h Vol.</th><th>Hourly net</th><th>Cost</th><th>Breakeven</th><th>Official app</th></tr></thead>
+<thead><tr><th>Market / Direction</th><th>HL APR</th><th>Hedge APR</th><th>Spread APR</th><th>24h Vol.</th><th>Hourly spread</th><th>Cost</th><th>Breakeven</th><th>Official app</th></tr></thead>
 <tbody></tbody>
 </table>
 <p id="empty">Loading market data…</p>
 </div>
 </section>
 <footer><p>Predicted funding rates are annualized without compounding. Where unavailable, HL uses current funding. Spot assumes zero carry. Select a symbol to inspect its costs.</p>
-<a id="trade" class="trade" href="https://app.hyperliquid.xyz/trade" rel="noopener noreferrer" target="_blank">Trade on Hyperliquid Official App (4% Fee Discount) -&gt;</a></footer>
+<a id="trade" class="trade" href="https://app.hyperliquid.xyz/trade" rel="noopener noreferrer" target="_blank">Open Hyperliquid ↗</a></footer>
 <noscript>Enable JavaScript to calculate funding spreads.</noscript>
 </main>
 <script type="module">
@@ -203,16 +203,19 @@ async function refresh() {
     engine = await import('./build-snapshot.mjs');
     const url = engine.tradeUrl(location.search);
     $('trade').href = url;
-    $('notice').textContent = url === engine.TRADE ? 'No referral code applied. The standard trade link does not activate a 4% fee discount.' :
-      'Referral link · Eligible traders get 4% off fees on their first $25M in volume. The referrer may earn a commission.';
+    $('trade').textContent = url === engine.TRADE ? 'Open Hyperliquid ↗' : 'View referral on Hyperliquid ↗';
+    $('notice').textContent = url === engine.TRADE ? 'Standard Hyperliquid link. No referral code applied.' :
+      'Referral link · Check eligibility and discounts on Hyperliquid. The referrer may earn a commission.';
     const {source,data} = await engine.loadRadar();
     render(data);
     $('source').textContent = source;
     $('source').classList.toggle('alt',source !== 'Live API');
+    if (source !== 'Live API') $('notice').textContent = 'Historical snapshot. Check the sample time before using these estimates. ' + $('notice').textContent;
     $('stamp').dateTime = data.fetchedAt;
     $('stamp').textContent = new Date(data.fetchedAt).toISOString().slice(0,19).replace('T',' ')+' UTC';
   } catch {
     $('source').classList.add('alt');
+    if (rows.length) $('notice').textContent = 'Refresh failed. The last sample is still displayed.';
     $('source').textContent = rows.length ? 'Last sample' : 'Data unavailable';
     if (!rows.length) {
       $('strategy').textContent = 'Rates unavailable';
